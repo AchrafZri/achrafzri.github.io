@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microlot, missions de code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion : un petit atelier de code qui livre vite et proprement, chaleureux et précis
+   IDEA un service de colis : chaque mission est un lot étiqueté, emballé avec ses tests et son README
+   PICTURE un tapis de livraison illustré où le code devient des colis tamponnés « livré », puis la démo en direct
+   COLOUR champ sarcelle profond #0b5d63, blanc, encre #14161a, accent corail #ff6a4d pour les tampons ; nuit #0d1416
+   TYPE Libre Caslon Text pour les titres + Inter pour le texte, JetBrains Mono pour les étiquettes et le code
+   LAYOUT bande sarcelle pleine largeur (titre à gauche, tapis à droite), démo dessous, offres en tickets, téléphone empilé */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mut:light-dark(#4d555c,#a3b1b6);--teal:light-dark(#0b5d63,#4fb3ba);--tealbg:light-dark(#e6f1f2,#12272a);--rule:light-dark(#d7dcdf,#26363a);--panel:light-dark(#f6f8f9,#111d20);--err:light-dark(#a3261b,#ff8a7a);--coral:#ff6a4d;--field:light-dark(#0b5d63,#0f3b3f);--ok:light-dark(#1f6b3a,#7fd49a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:12px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--teal)}
+code,pre,.mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:13.5px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
+.brand{font-family:"Libre Caslon Text",Georgia,serif;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+nav a.l{color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0}
+nav a.l:hover{color:var(--teal)}
+.lang{border:1px solid var(--rule);background:transparent;color:var(--ink);font:500 14px Inter,sans-serif;border-radius:6px;padding:8px 12px;cursor:pointer;min-height:40px}
+.field{background:var(--field);color:#fff}
+.field .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px 48px;align-items:center}
+.field h1{color:#fff}
+.field .lead{color:#d6ecee}
+.field .facts{border-top-color:#fff}
+.field .facts span{color:#cfe6e8}
+.belt{position:relative;aspect-ratio:2/1;width:100%}
+.belt svg{position:absolute;inset:0;width:100%;height:100%}
+.belt .move{animation:slide 9s linear infinite}
+@keyframes slide{from{transform:translateX(-170px)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.belt .move{animation:none}}
+.demoband{padding-top:clamp(28px,4vw,48px)}
+.dh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:16px}
+.lead{font-size:18px;color:var(--mut);margin:14px 0 22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:0 14px;border-top:2px solid var(--ink)}
+.facts div{padding:12px 12px 0 0}
+.facts b{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(22px,2.2vw,30px);font-weight:400;white-space:nowrap}
+.facts span{font-size:14px;color:var(--mut)}
+.demo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
+.app{background:var(--bg);border-right:1px solid var(--rule);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--mut)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--rule);display:inline-block}
+.bar .url{margin-left:8px;background:var(--panel);border-radius:5px;padding:3px 10px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:14px;border-bottom:1px solid var(--rule)}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:6px;padding:9px 11px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.tools input{flex:1 1 180px}
+.btn{font:500 15px Inter,sans-serif;border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer;border:1px solid var(--teal);background:var(--teal);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn:hover{filter:brightness(1.08)}
+.btn[aria-pressed=true]{background:var(--err);border-color:var(--err);color:var(--bg)}
+.list{list-style:none;margin:0;padding:6px 14px;flex:1;min-height:300px}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.list li:last-child{border-bottom:0}
+.list strong{font-weight:600}
+.list small{grid-column:1;color:var(--mut);font-size:14px}
+.price{grid-row:1/3;grid-column:2;align-self:center;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.state{padding:40px 0;text-align:center;color:var(--mut)}
+.state.err{color:var(--err)}
+.spin{width:22px;height:22px;border:3px solid var(--rule);border-top-color:var(--teal);border-radius:50%;display:inline-block;animation:r .8s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
+.pager .btn{padding:8px 14px}
+.btn:disabled{opacity:.4;cursor:default}
+.console{display:flex;flex-direction:column;min-height:100%}
+.tabs{display:flex;border-bottom:1px solid var(--rule)}
+.tabs button{flex:1;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--mut);font:500 14px Inter,sans-serif;padding:12px 8px;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.pane{padding:14px;flex:1;overflow:auto;max-height:520px}
+.log{list-style:none;margin:0 0 12px;padding:0}
+.log li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;padding:6px 0;border-bottom:1px dashed var(--rule);font-size:13.5px;font-family:"JetBrains Mono",Consolas,monospace}
+.log .s2{color:var(--ok)}
+.log .s5{color:var(--err)}
+.log .t{color:var(--mut);white-space:nowrap}
+pre{margin:0;white-space:pre;overflow-x:auto;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:12px;line-height:1.5}
+.note{font-size:13.5px;color:var(--mut);margin-top:10px}
+.offers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.offer{position:relative;padding:20px 20px 18px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;border-top:2px dashed var(--teal);margin-top:12px}
+.offer::before,.offer::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--rule)}
+.offer::before{left:-12px}.offer::after{right:-12px}
+.tag{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;color:var(--mut)}
+.stamp{display:inline-block;margin-top:12px;border:2px solid var(--coral);color:var(--coral);border-radius:6px;padding:2px 10px;font-weight:600;font-size:14px;transform:rotate(-4deg)}
+
+.offer .p{font-family:"Libre Caslon Text",Georgia,serif;font-size:28px;white-space:nowrap}
+.offer .d{font-size:14px;color:var(--teal);font-weight:600;white-space:nowrap}
+.offer ul{margin:10px 0 0;padding-left:18px;font-size:15px}
+.tint{background:var(--tealbg)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 18px 46px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--teal);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:15px}
+.steps li::after{content:"";position:absolute;left:15px;top:36px;bottom:4px;width:2px;background:color-mix(in srgb,var(--teal) 35%,transparent)}
+.steps li:last-child::after{display:none}
+.steps b{display:block}
+.form{display:grid;gap:14px;max-width:560px}
+.form label{display:grid;gap:6px;font-size:15px;font-weight:500}
+.form .hint{font-size:13.5px;color:var(--mut);font-weight:400}
+.form .bad{border-color:var(--err)}
+.form .msg{font-size:13.5px;color:var(--err);min-height:1.2em}
+
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.stack span{border:1px solid var(--rule);border-radius:999px;padding:5px 12px;font-size:14px;background:var(--bg)}
+footer{border-top:1px solid var(--rule);font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:900px){.offers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.field .wrap,.demo,.cols{grid-template-columns:minmax(0,1fr)}.app{border-right:0;border-bottom:1px solid var(--rule)}.pane{max-height:none}}
+@media(max-width:600px){.offers{grid-template-columns:minmax(0,1fr)}.facts b{font-size:24px}nav a.l{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top">Microlot</a>
+  <a class="l" href="#demo" data-i="nDemo">Démo en direct</a>
+  <a class="l" href="#offres" data-i="nOffers">Offres et prix</a>
+  <a class="l" href="#methode" data-i="nHow">Méthode</a>
+  <a class="l" href="#contact" data-i="nContact">Contact</a>
+  <button class="lang" id="lang" type="button" aria-label="Switch to English">EN</button>
+</div></nav>
+
+<header class="band field" id="top"><div class="wrap">
+  <div>
+    <h1 data-i="h1">Vos missions de code, livrées comme des colis.</h1>
+    <p class="lead" data-i="lead">Corrections de bugs, endpoints REST, composants Angular, mises en route Docker. Livrés en 2 à 5 jours, emballés avec tests et README, à un prix fixe annoncé avant de commencer.</p>
+    <div class="facts">
+      <div><b>20–100 €</b><span data-i="f1">prix fixe par mission</span></div>
+      <div><b>2–5 j</b><span data-i="f2">délai de livraison</span></div>
+      <div><b>24 h</b><span data-i="f3">pour un devis</span></div>
+    </div>
+  </div>
+  <div class="belt" aria-hidden="true"><svg viewBox="0 30 640 320" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c58f"/><stop offset="1" stop-color="#c9975a"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f6f76"/><stop offset="1" stop-color="#0a4f54"/></linearGradient>
+      <g id="box"><path d="M0 34 L0 100 L96 100 L96 34 Z" fill="url(#g1)"/><path d="M0 34 L18 12 L114 12 L96 34 Z" fill="#f3d9ae"/><path d="M96 34 L114 12 L114 78 L96 100 Z" fill="#b98548"/><rect x="38" y="34" width="20" height="66" fill="#e7b46e" opacity=".7"/><rect x="12" y="52" width="42" height="26" rx="3" fill="#fff"/></g>
+    </defs>
+    <rect x="0" y="0" width="640" height="400" fill="none"/>
+    <g opacity=".22" fill="#fff"><circle cx="560" cy="70" r="44"/><circle cx="604" cy="96" r="26"/></g>
+    <g font-family="JetBrains Mono,Consolas,monospace" font-size="15" fill="#bfe3e6" opacity=".9">
+      <text x="24" y="54">GET /api/products 200</text><text x="24" y="80">mvn verify ✓ 42 tests</text><text x="24" y="106">ng build ✓</text>
+    </g>
+    <path d="M10 300 H630" stroke="#06383c" stroke-width="34" stroke-linecap="round"/>
+    <path d="M10 288 H630" stroke="#2a8a91" stroke-width="4"/>
+    <g fill="#06383c"><circle cx="60" cy="300" r="12"/><circle cx="200" cy="300" r="12"/><circle cx="340" cy="300" r="12"/><circle cx="480" cy="300" r="12"/><circle cx="600" cy="300" r="12"/></g>
+    <g class="move">
+      <g transform="translate(40 186)"><use href="#box"/><text x="16" y="70" font-family="JetBrains Mono,monospace" font-size="13" fill="#14161a">fix</text></g>
+      <g transform="translate(210 186)"><use href="#box"/><text x="16" y="70" font-family="JetBrains Mono,monospace" font-size="13" fill="#14161a">API</text></g>
+      <g transform="translate(380 186)"><use href="#box"/><text x="16" y="70" font-family="JetBrains Mono,monospace" font-size="13" fill="#14161a">UI</text></g>
+      <g transform="translate(550 186)"><use href="#box"/><text x="14" y="70" font-family="JetBrains Mono,monospace" font-size="12" fill="#14161a">docker</text></g>
+      <g transform="translate(-130 186)"><use href="#box"/><text x="16" y="70" font-family="JetBrains Mono,monospace" font-size="13" fill="#14161a">tests</text></g>
+    </g>
+    <g transform="translate(470 120) rotate(-10)"><rect x="0" y="0" width="140" height="52" rx="8" fill="none" stroke="#ff6a4d" stroke-width="5"/><text x="70" y="35" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="24" fill="#ff6a4d" data-i="stampSvg">LIVRÉ</text></g>
+    <rect x="0" y="330" width="640" height="70" fill="#0a5156" opacity=".55"/>
+  </svg></div>
+</div></header>
+
+<section class="band demoband" id="demo-band"><div class="wrap">
+  <div class="dh"><h2 data-i="dT">Essayez une mission type, en direct</h2><span class="note" data-i="dS">Une liste Angular branchée sur une API Spring Boot</span></div>
+  <section class="demo" id="demo" aria-label="Démo">
+    <div class="app">
+      <div class="bar"><i></i><i></i><i></i><span class="url mono">demo.local/products</span></div>
+      <form class="tools" id="q" role="search">
+        <input id="search" type="search" placeholder="Rechercher un produit" aria-label="Rechercher" data-ph="phSearch">
+        <select id="cat" aria-label="Catégorie"></select>
+        <button class="btn ghost" id="fail" type="button" aria-pressed="false" data-i="bFail">Simuler une panne</button>
+      </form>
+      <ul class="list" id="list" aria-live="polite"></ul>
+      <div class="pager">
+        <button class="btn ghost" id="prev" type="button" data-i="bPrev">Précédent</button>
+        <span id="pinfo"></span>
+        <button class="btn ghost" id="next" type="button" data-i="bNext">Suivant</button>
+      </div>
+    </div>
+    <div class="console">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t1" aria-selected="true" data-i="tReq">Requêtes</button>
+        <button role="tab" id="t2" aria-selected="false" data-i="tCode">Code Angular</button>
+        <button role="tab" id="t3" aria-selected="false" data-i="tApi">Code Spring Boot</button>
+      </div>
+      <div class="pane" id="pane"></div>
+    </div>
+  </section>
+  <p class="note" data-i="demoNote">Cette démo tourne dans votre navigateur : une petite API simulée, un service et un composant de liste avec chargement, recherche, pages et message d'erreur. Les produits sont des exemples.</p>
+</div></section>
+
+<section class="band" id="offres"><div class="wrap">
+  <h2 data-i="oT">Offres de lancement, prix fixes</h2>
+  <p data-i="oP">Je démarre sur les plateformes de freelance : ces prix servent à gagner vos premiers avis. Le prix final est confirmé par écrit avant de commencer et ne bouge plus.</p>
+  <div class="offers">
+    <div class="offer"><div class="tag">LOT FIX</div><h3 data-i="o1">Correction de bug</h3><div class="p">20–40 €</div><div class="d" data-i="o1d">1 à 2 jours</div><ul><li data-i="o1a">Diagnostic écrit</li><li data-i="o1b">Correctif et test qui le prouve</li></ul><span class="stamp" data-i="stamp">Tests + README</span></div>
+    <div class="offer"><div class="tag">LOT API</div><h3 data-i="o2">Endpoint REST</h3><div class="p">30–60 €</div><div class="d" data-i="o2d">2 à 3 jours</div><ul><li data-i="o2a">Spring Boot, validation, erreurs claires</li><li data-i="o2b">Tests unitaires et doc OpenAPI</li></ul><span class="stamp" data-i="stamp">Tests + README</span></div>
+    <div class="offer"><div class="tag">LOT UI</div><h3 data-i="o3">Composant Angular</h3><div class="p">40–80 €</div><div class="d" data-i="o3d">2 à 4 jours</div><ul><li data-i="o3a">Liste, formulaire, recherche, pages</li><li data-i="o3b">États chargement et erreur</li></ul><span class="stamp" data-i="stamp">Tests + README</span></div>
+    <div class="offer"><div class="tag">LOT DOCKER</div><h3 data-i="o4">Docker et mise en route</h3><div class="p">30–50 €</div><div class="d" data-i="o4d">1 à 2 jours</div><ul><li data-i="o4a">Dockerfile et docker-compose</li><li data-i="o4b">README pas à pas, secrets hors du code</li></ul><span class="stamp" data-i="stamp">Tests + README</span></div>
+  </div>
+</div></section>
+
+<section class="band tint" id="methode"><div class="wrap cols">
+  <div>
+    <h2 data-i="mT">Comment se passe une mission</h2>
+    <p data-i="mP">Vous savez à chaque étape où on en est. Pas de surprise sur le prix ni sur le délai.</p>
+    <div class="stack"><span>Java 17</span><span>Spring Boot 3</span><span>Angular</span><span>TypeScript</span><span>PostgreSQL</span><span>REST / OpenAPI</span><span>Docker</span><span>Maven</span><span>JUnit</span></div>
+  </div>
+  <ol class="steps">
+    <li><b data-i="s1">Vous décrivez le besoin</b><span data-i="s1t">Quelques lignes suffisent. Je pose les questions utiles.</span></li>
+    <li><b data-i="s2">Devis sous 24 h</b><span data-i="s2t">Périmètre précis, prix fixe et date de livraison.</span></li>
+    <li><b data-i="s3">Développement et points d'étape</b><span data-i="s3t">Un message court à chaque étape terminée.</span></li>
+    <li><b data-i="s4">Livraison complète</b><span data-i="s4t">Code, tests, README pour l'installer, et une explication de ce qui a été fait.</span></li>
+    <li><b data-i="s5">Retouches incluses</b><span data-i="s5t">Les ajustements dans le périmètre convenu sont compris dans le prix.</span></li>
+  </ol>
+</div></section>
+
+<section class="band" id="contact"><div class="wrap cols">
+  <div>
+    <h2 data-i="cT">Parlons de votre mission</h2>
+    <p data-i="cP">Je travaille par les plateformes de freelance : le paiement y est protégé pour vous comme pour moi. Écrivez-moi par la messagerie de la plateforme où vous avez trouvé ce site.</p>
+    <p class="note" data-i="cN">Pour un devis plus rapide, préparez votre brief avec le formulaire : il le met en forme et le copie, prêt à coller dans votre message.</p>
+  </div>
+  <form class="form" id="cf" novalidate>
+    <label for="fTech"><span data-i="lTech">Technologie</span><select id="fTech"><option>Java / Spring Boot</option><option>Angular / TypeScript</option><option>PostgreSQL</option><option>Docker</option><option data-i="optOther">Autre</option></select></label>
+    <label for="fNeed"><span data-i="lNeed">Le besoin</span><span class="hint" data-i="lNeedH">Ce qui ne marche pas ou ce qu'il faut créer.</span><textarea id="fNeed" rows="5"></textarea></label>
+    <label for="fWhen"><span data-i="lWhen">Délai souhaité</span><select id="fWhen"><option data-i="w1">Dès que possible</option><option data-i="w2">Sous une semaine</option><option data-i="w3">Pas pressé</option></select></label>
+    <div class="msg" id="fMsg" role="alert"></div>
+    <div><button class="btn" type="submit" data-i="bPrep">Préparer et copier mon brief</button></div>
+  </form>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Microlot · <span data-i="foot">Petites missions Java, Spring Boot et Angular</span></span>
+  <span data-i="foot2">Prix fixes, livraison en quelques jours</span>
+</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const T={
+fr:{nDemo:"Démo en direct",nOffers:"Offres et prix",nHow:"Méthode",nContact:"Contact",h1:"Vos missions de code, livrées comme des colis.",lead:"Corrections de bugs, endpoints REST, composants Angular, mises en route Docker. Livrés en 2 à 5 jours, emballés avec tests et README, à un prix fixe annoncé avant de commencer.",dT:"Essayez une mission type, en direct",dS:"Une liste Angular branchée sur une API Spring Boot",stamp:"Tests + README",stampSvg:"LIVRÉ",lTech:"Technologie",optOther:"Autre",lWhen:"Délai souhaité",w1:"Dès que possible",w2:"Sous une semaine",w3:"Pas pressé",foot2:"Prix fixes, livraison en quelques jours",f1:"prix fixe par mission",f2:"délai de livraison",f3:"pour un devis",phSearch:"Rechercher un produit",bFail:"Simuler une panne",bPrev:"Précédent",bNext:"Suivant",tReq:"Requêtes",tCode:"Code Angular",tApi:"Code Spring Boot",demoNote:"Cette démo tourne dans votre navigateur : une petite API simulée, un service et un composant de liste avec chargement, recherche, pages et message d'erreur. Les produits sont des exemples.",oT:"Offres de lancement, prix fixes",oP:"Je démarre sur les plateformes de freelance : ces prix servent à gagner vos premiers avis. Le prix final est confirmé par écrit avant de commencer et ne bouge plus.",o1:"Correction de bug",o1d:"1 à 2 jours",o1a:"Diagnostic écrit",o1b:"Correctif et test qui le prouve",o2:"Endpoint REST",o2d:"2 à 3 jours",o2a:"Spring Boot, validation, erreurs claires",o2b:"Tests unitaires et doc OpenAPI",o3:"Composant Angular",o3d:"2 à 4 jours",o3a:"Liste, formulaire, recherche, pages",o3b:"États chargement et erreur",o4:"Docker et mise en route",o4d:"1 à 2 jours",o4a:"Dockerfile et docker-compose",o4b:"README pas à pas, secrets hors du code",mT:"Comment se passe une mission",mP:"Vous savez à chaque étape où on en est. Pas de surprise sur le prix ni sur le délai.",s1:"Vous décrivez le besoin",s1t:"Quelques lignes suffisent. Je pose les questions utiles.",s2:"Devis sous 24 h",s2t:"Périmètre précis, prix fixe et date de livraison.",s3:"Développement et points d'étape",s3t:"Un message court à chaque étape terminée.",s4:"Livraison complète",s4t:"Code, tests, README pour l'installer, et une explication de ce qui a été fait.",s5:"Retouches incluses",s5t:"Les ajustements dans le périmètre convenu sont compris dans le prix.",cT:"Parlons de votre mission",cP:"Je travaille par les plateformes de freelance : le paiement y est protégé pour vous comme pour moi. Écrivez-moi par la messagerie de la plateforme où vous avez trouvé ce site.",bCopy:"Copier",cN:"Pour un devis plus rapide, préparez votre brief avec le formulaire : il le met en forme et le copie, prêt à coller dans votre message.",lNeed:"Le besoin",lNeedH:"Ce qui ne marche pas ou ce qu'il faut créer.",bPrep:"Préparer et copier mon brief",foot:"Petites missions Java, Spring Boot et Angular",
+all:"Toutes catégories",loading:"Chargement des produits…",error:"Le serveur ne répond pas (erreur 503). Réessayez dans un instant.",empty:"Aucun produit ne correspond à cette recherche.",page:(p,n,t)=>`Page ${p} sur ${n} · ${t} produits`,copied:"Copié",copyFail:"Copie impossible : sélectionnez le texte",eNeed:"Décrivez le besoin en une phrase au moins.",prepared:"Brief copié : collez-le dans votre message sur la plateforme.",subj:"Brief de mission",tech:"Technologie",when:"Délai",need:"Besoin",logNote:"Chaque recherche appelle l'API simulée. Les temps sont réels, la panne est simulée.",apiNote:"Le contrôleur Spring Boot qui servirait cette liste, avec pagination et recherche."},
+en:{nDemo:"Live demo",nOffers:"Offers and prices",nHow:"How I work",nContact:"Contact",h1:"Your coding jobs, delivered like parcels.",lead:"Bug fixes, REST endpoints, Angular components, Docker setup. Delivered in 2 to 5 days, packed with tests and a README, at a fixed price agreed before I start.",dT:"Try a typical job, live",dS:"An Angular list wired to a Spring Boot API",stamp:"Tests + README",stampSvg:"SHIPPED",lTech:"Technology",optOther:"Other",lWhen:"Preferred deadline",w1:"As soon as possible",w2:"Within a week",w3:"No rush",foot2:"Fixed prices, delivered in days",f1:"fixed price per job",f2:"delivery time",f3:"to get a quote",phSearch:"Search a product",bFail:"Simulate an outage",bPrev:"Previous",bNext:"Next",tReq:"Requests",tCode:"Angular code",tApi:"Spring Boot code",demoNote:"This demo runs in your browser: a small simulated API, a service and a list component with loading, search, pages and an error message. The products are examples.",oT:"Launch offers, fixed prices",oP:"I am starting out on freelance platforms: these prices are how I earn my first reviews. The final price is confirmed in writing before I start and does not change.",o1:"Bug fix",o1d:"1 to 2 days",o1a:"Written diagnosis",o1b:"Fix plus a test that proves it",o2:"REST endpoint",o2d:"2 to 3 days",o2a:"Spring Boot, validation, clear errors",o2b:"Unit tests and OpenAPI docs",o3:"Angular component",o3d:"2 to 4 days",o3a:"List, form, search, paging",o3b:"Loading and error states",o4:"Docker setup",o4d:"1 to 2 days",o4a:"Dockerfile and docker-compose",o4b:"Step-by-step README, secrets out of the code",mT:"How a job runs",mP:"You know where things stand at every step. No surprise on price or deadline.",s1:"You describe the need",s1t:"A few lines are enough. I ask the useful questions.",s2:"Quote within 24 hours",s2t:"Precise scope, fixed price and delivery date.",s3:"Development with updates",s3t:"A short message as each step is done.",s4:"Complete delivery",s4t:"Code, tests, a README to install it, and an explanation of what was done.",s5:"Revisions included",s5t:"Adjustments within the agreed scope are part of the price.",cT:"Let's talk about your project",cP:"I work through freelance platforms, where payment is protected for both of us. Message me on the platform where you found this site.",bCopy:"Copy",cN:"For a faster quote, prepare your brief with the form: it formats it and copies it, ready to paste into your message.",lNeed:"What you need",lNeedH:"What is broken or what should be built.",bPrep:"Prepare and copy my brief",foot:"Small Java, Spring Boot and Angular jobs",
+all:"All categories",loading:"Loading products…",error:"The server is not responding (error 503). Please try again in a moment.",empty:"No product matches this search.",page:(p,n,t)=>`Page ${p} of ${n} · ${t} products`,copied:"Copied",copyFail:"Copy failed: select the text",eNeed:"Describe the need in at least one sentence.",prepared:"Brief copied: paste it into your message on the platform.",subj:"Job brief",tech:"Technology",when:"Deadline",need:"Need",logNote:"Each search calls the simulated API. Timings are real, the outage is simulated.",apiNote:"The Spring Boot controller that would serve this list, with paging and search."}};
+let lang="fr";
+try{const s=localStorage.getItem("lang");if(s==="en"||s==="fr")lang=s}catch(e){}
+const t=k=>T[lang][k];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const CATS=[["hw","Matériel","Hardware"],["sw","Logiciels","Software"],["of","Bureau","Office"]];
+const P=[["Clavier mécanique","Mechanical keyboard","hw",89],["Écran 27 pouces","27-inch monitor","hw",249],["Souris sans fil","Wireless mouse","hw",29],["Licence IDE annuelle","Yearly IDE licence","sw",169],["Support d'écran","Monitor stand","of",45],["Casque audio","Headset","hw",79],["Sauvegarde cloud 1 To","Cloud backup 1 TB","sw",59],["Lampe de bureau","Desk lamp","of",35],["Station d'accueil USB-C","USB-C dock","hw",129],["Gestionnaire de mots de passe","Password manager","sw",36],["Chaise ergonomique","Ergonomic chair","of",310],["Webcam HD","HD webcam","hw",65],["Suite bureautique","Office suite","sw",99],["Tableau blanc","Whiteboard","of",49]].map((p,i)=>({id:i+1,fr:p[0],en:p[1],cat:p[2],price:p[3]}));
+const SIZE=5;
+let page=0,fail=false,tab="t1",logs=[],seq=0;
+
+function api(q,cat,pg){
+  const started=performance.now();
+  return new Promise(res=>setTimeout(()=>{
+    const ms=Math.round(performance.now()-started);
+    const url=`/api/products?search=${encodeURIComponent(q)}&category=${cat}&page=${pg}&size=${SIZE}`;
+    if(fail){logs.unshift({s:503,url,ms});res({ok:false});return}
+    const qq=q.trim().toLowerCase();
+    const all=P.filter(p=>(cat==="all"||p.cat===cat)&&(!qq||p.fr.toLowerCase().includes(qq)||p.en.toLowerCase().includes(qq)));
+    logs.unshift({s:200,url,ms});
+    res({ok:true,total:all.length,items:all.slice(pg*SIZE,pg*SIZE+SIZE)});
+  },350+Math.random()*350));
+}
+
+async function load(){
+  const my=++seq;
+  const list=$("list");
+  list.innerHTML=`<li class="state" style="display:block"><span class="spin"></span>${esc(t("loading"))}</li>`;
+  $("prev").disabled=$("next").disabled=true;$("pinfo").textContent="";
+  const r=await api($("search").value,$("cat").value,page);
+  if(my!==seq)return;
+  renderPane();
+  if(!r.ok){list.innerHTML=`<li class="state err" style="display:block">${esc(t("error"))}</li>`;return}
+  if(!r.items.length){list.innerHTML=`<li class="state" style="display:block">${esc(t("empty"))}</li>`;return}
+  const cn=Object.fromEntries(CATS.map(c=>[c[0],lang==="fr"?c[1]:c[2]]));
+  const fmt=new Intl.NumberFormat(lang==="fr"?"fr-FR":"en-GB",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+  list.innerHTML=r.items.map(p=>`<li><strong>${esc(p[lang])}</strong><span class="price">${esc(fmt.format(p.price))}</span><small>${esc(cn[p.cat])} · #${p.id}</small></li>`).join("");
+  const n=Math.max(1,Math.ceil(r.total/SIZE));
+  $("pinfo").textContent=t("page")(page+1,n,r.total);
+  $("prev").disabled=page===0;$("next").disabled=page>=n-1;
+}
+
+const NG=`@Injectable({ providedIn: 'root' })
+export class ProductService {
+  private http = inject(HttpClient);
+
+  list(search: string, category: string, page: number) {
+    const params = { search, category, page, size: 5 };
+    return this.http.get<Page<Product>>('/api/products', { params });
+  }
+}
+
+@Component({
+  selector: 'app-products',
+  template: \`
+    @if (state() === 'loading') { <app-spinner /> }
+    @if (state() === 'error') { <p class="error">{{ error }}</p> }
+    @for (p of page()?.content; track p.id) {
+      <app-product-row [product]="p" />
+    } @empty { <p>Aucun produit.</p> }
+  \`
+})
+export class ProductsComponent {
+  private service = inject(ProductService);
+  state = signal<'loading' | 'ready' | 'error'>('loading');
+  page = signal<Page<Product> | null>(null);
+
+  load(search: string, category: string, page: number) {
+    this.state.set('loading');
+    this.service.list(search, category, page).subscribe({
+      next: p => { this.page.set(p); this.state.set('ready'); },
+      error: () => this.state.set('error')
+    });
+  }
+}`;
+const SB=`@RestController
+@RequestMapping("/api/products")
+class ProductController {
+
+    private final ProductRepository products;
+
+    ProductController(ProductRepository products) {
+        this.products = products;
+    }
+
+    @GetMapping
+    Page<ProductDto> list(@RequestParam(defaultValue = "") String search,
+                          @RequestParam(defaultValue = "all") String category,
+                          @PageableDefault(size = 5, sort = "name") Pageable page) {
+        return products.search(search.trim(), category, page)
+                       .map(ProductDto::from);
+    }
+}
+
+record ProductDto(long id, String name, String category, BigDecimal price) {
+    static ProductDto from(Product p) {
+        return new ProductDto(p.getId(), p.getName(), p.getCategory(), p.getPrice());
+    }
+}
+
+@WebMvcTest(ProductController.class)
+class ProductControllerTest {
+    @Autowired MockMvc mvc;
+    @MockitoBean ProductRepository products;
+
+    @Test
+    void returnsTheFirstPage() throws Exception {
+        when(products.search(eq(""), eq("all"), any()))
+            .thenReturn(new PageImpl<>(List.of(sample())));
+        mvc.perform(get("/api/products"))
+           .andExpect(status().isOk())
+           .andExpect(jsonPath("$.content[0].name").value("Clavier mécanique"));
+    }
+}`;
+
+function renderPane(){
+  const pane=$("pane");
+  if(tab==="t1"){
+    pane.innerHTML=`<ul class="log">${logs.slice(0,8).map(l=>`<li><span class="${l.s===200?"s2":"s5"}">${l.s}</span><span>GET</span><span style="overflow-wrap:anywhere">${esc(l.url)}</span><span class="t">${l.ms} ms</span></li>`).join("")}</ul><p class="note">${esc(t("logNote"))}</p>`;
+  }else{
+    const code=tab==="t2"?NG:SB;
+    pane.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn ghost" type="button" id="copyCode">${esc(t("bCopy"))}</button></div><pre><code>${esc(code)}</code></pre>${tab==="t3"?`<p class="note">${esc(t("apiNote"))}</p>`:""}`;
+    $("copyCode").addEventListener("click",()=>copy(code));
+  }
+}
+
+const toastEl=$("toast");let toastT;
+function toast(m){toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove("on"),2600)}
+async function copy(text,msg){
+  try{await navigator.clipboard.writeText(text);toast(msg||t("copied"))}catch(e){toast(t("copyFail"))}
+}
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i]").forEach(el=>{const v=T[lang][el.dataset.i];if(typeof v==="string")el.textContent=v});
+  document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=T[lang][el.dataset.ph]);
+  $("lang").textContent=lang==="fr"?"EN":"FR";
+  $("lang").setAttribute("aria-label",lang==="fr"?"Switch to English":"Passer en français");
+  const v=$("cat").value||"all";
+  $("cat").innerHTML=`<option value="all">${esc(t("all"))}</option>`+CATS.map(c=>`<option value="${c[0]}">${esc(lang==="fr"?c[1]:c[2])}</option>`).join("");
+  $("cat").value=v;
+  load();
+}
+
+$("lang").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";try{localStorage.setItem("lang",lang)}catch(e){}applyLang()});
+let deb;
+$("search").addEventListener("input",()=>{clearTimeout(deb);deb=setTimeout(()=>{page=0;load()},250)});
+$("q").addEventListener("submit",e=>{e.preventDefault();page=0;load()});
+$("cat").addEventListener("change",()=>{page=0;load()});
+$("prev").addEventListener("click",()=>{if(page>0){page--;load()}});
+$("next").addEventListener("click",()=>{page++;load()});
+$("fail").addEventListener("click",e=>{fail=!fail;e.currentTarget.setAttribute("aria-pressed",String(fail));load()});
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{tab=b.id;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));renderPane()}));
+$("cf").addEventListener("submit",e=>{
+  e.preventDefault();
+  const d=$("fNeed");
+  d.classList.remove("bad");
+  let err="";
+  if(d.value.trim().length<15){err=t("eNeed");d.classList.add("bad")}
+  $("fMsg").textContent=err;
+  if(err)return;
+  const sel=x=>x.options[x.selectedIndex].text;
+  const text=`${t("subj")}
+${t("tech")} : ${sel($("fTech"))}
+${t("when")} : ${sel($("fWhen"))}
+${t("need")} :
+${d.value.trim()}`;
+  copy(text,t("prepared"));
+});
+applyLang();
+}
+</script>
+</body>
+</html>
